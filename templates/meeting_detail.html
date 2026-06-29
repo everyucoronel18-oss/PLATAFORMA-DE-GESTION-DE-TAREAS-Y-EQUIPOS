@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ meeting.title }}{% endblock %}
+{% block page_title %}<i class="fa-solid fa-video text-primary"></i> {{ meeting.title }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('meetings_list') }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card p-3 mb-3">
+      <h6 class="mb-2"><i class="fa-solid fa-circle-info text-primary"></i> Información</h6>
+      <p class="small mb-1"><strong>Fecha:</strong> {{ meeting.meeting_date.strftime('%d/%m/%Y %H:%M') }}</p>
+      <p class="small mb-1"><strong>Proyecto:</strong> {{ meeting.project.name if meeting.project else 'Sin proyecto' }}</p>
+      <p class="small mb-1"><strong>Organizador:</strong> {{ meeting.organizer.username if meeting.organizer else '—' }}</p>
+      <p class="small mb-2"><strong>Estado:</strong>
+        {% if meeting.is_finished %}<span class="badge badge-completed">Finalizada</span>
+        {% else %}<span class="badge badge-pending">Programada</span>{% endif %}
+      </p>
+      <strong class="small">Participantes:</strong>
+      <ul class="small mb-0">
+        {% for p in participants %}<li>{{ p.username }} ({{ p.email }})</li>{% else %}<li class="text-secondary">Sin participantes</li>{% endfor %}
+      </ul>
+    </div>
+
+    {% if not meeting.is_finished %}
+    <div class="card p-3">
+      <h6 class="mb-3"><i class="fa-solid fa-flag-checkered text-success"></i> Finalizar Reunión</h6>
+      <form method="POST" action="{{ url_for('finalize_meeting', mid=meeting.id) }}">
+        <div class="mb-2">
+          <label class="form-label">Notas de la reunión</label>
+          <textarea name="notes" class="form-control" rows="4" placeholder="Resumen de lo discutido..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Próximos pasos</label>
+          <textarea name="next_steps" class="form-control" rows="3" placeholder="Acciones a seguir..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-ws"><i class="fa-solid fa-paper-plane"></i> Finalizar y Enviar Acta</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-5">
+    {% if meeting.minutes %}
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0"><i class="fa-solid fa-file-lines text-warning"></i> Acta Generada</h6>
+        {% if current_user.is_admin() %}
+        <form method="POST" action="{{ url_for('resend_minutes', mid=meeting.id) }}">
+          <button class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-envelope"></i> Reenviar</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="small" style="background:#0f172a;border:1px solid #334155;border-radius:.5rem;padding:1rem">
+        {{ meeting.minutes.content_html | safe }}
+      </div>
+    </div>
+    {% else %}
+    <div class="card p-3"><div class="empty"><i class="fa-solid fa-file-circle-question"></i><div>El acta se generará al finalizar la reunión</div></div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

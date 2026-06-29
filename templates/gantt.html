@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Gantt — {{ project.name }}{% endblock %}
+{% block page_title %}<i class="fa-solid fa-chart-gantt me-2" style="color:var(--primary)"></i>Diagrama de Gantt — {{ project.name }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('projects') }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i>Volver a Proyectos</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="stat-card">
+    <div class="stat-icon" style="background:rgba(99,102,241,.15);color:#6366f1"><i class="fa-solid fa-calendar"></i></div>
+    <div><div class="stat-val" style="font-size:1rem">{{ proj_start }}</div><div class="stat-lbl">Inicio del proyecto</div></div>
+  </div></div>
+  <div class="col-md-3"><div class="stat-card">
+    <div class="stat-icon" style="background:rgba(239,68,68,.15);color:#ef4444"><i class="fa-solid fa-flag-checkered"></i></div>
+    <div><div class="stat-val" style="font-size:1rem">{{ proj_end }}</div><div class="stat-lbl">Fin estimado</div></div>
+  </div></div>
+  <div class="col-md-3"><div class="stat-card">
+    <div class="stat-icon" style="background:rgba(16,185,129,.15);color:#10b981"><i class="fa-solid fa-clock"></i></div>
+    <div><div class="stat-val">{{ total_days }}</div><div class="stat-lbl">Días totales</div></div>
+  </div></div>
+  <div class="col-md-3"><div class="stat-card">
+    <div class="stat-icon" style="background:rgba(245,158,11,.15)" ><i class="fa-solid fa-list-check" style="color:#f59e0b"></i></div>
+    <div><div class="stat-val">{{ project.tasks|length }}</div><div class="stat-lbl">Tareas</div></div>
+  </div></div>
+</div>
+
+<div class="card">
+<div class="card-body">
+  {% if project.tasks %}
+  <div style="position:relative;height:{{ (project.tasks|length * 42) + 60 }}px">
+    <canvas id="ganttChart"></canvas>
+  </div>
+  <div class="d-flex gap-3 mt-3 flex-wrap" style="font-size:.75rem">
+    <span><span style="display:inline-block;width:12px;height:12px;background:rgba(245,158,11,.7);border-radius:2px;margin-right:4px"></span>Pendiente</span>
+    <span><span style="display:inline-block;width:12px;height:12px;background:rgba(99,102,241,.7);border-radius:2px;margin-right:4px"></span>En progreso</span>
+    <span><span style="display:inline-block;width:12px;height:12px;background:rgba(16,185,129,.7);border-radius:2px;margin-right:4px"></span>Completada</span>
+  </div>
+  {% else %}
+  <div class="empty"><i class="fa-solid fa-chart-gantt d-block"></i>Este proyecto no tiene tareas asignadas todavía.</div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ganttData = {{ gantt_data|safe }};
+const totalDays = {{ total_days }};
+
+if (ganttData.length > 0) {
+  const ctx = document.getElementById('ganttChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ganttData.map(d => d.label),
+      datasets: [{
+        label: 'Duración',
+        data: ganttData.map(d => [d.offset, d.offset + d.duration]),
+        backgroundColor: ganttData.map(d => d.color),
+        borderRadius: 4,
+        barThickness: 22
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              const d = ganttData[ctx.dataIndex];
+              return [`Responsable: ${d.assignee}`, `Vence: ${d.due}`, `Duración: ${d.duration} días`];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: 0, max: totalDays,
+          title: { display: true, text: 'Días desde el inicio del proyecto', color: '#94a3b8' },
+          ticks: { color: '#94a3b8' },
+          grid: { color: '#334155' }
+        },
+        y: {
+          ticks: { color: '#e2e8f0', font: { size: 11 } },
+          grid: { color: '#334155' }
+        }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

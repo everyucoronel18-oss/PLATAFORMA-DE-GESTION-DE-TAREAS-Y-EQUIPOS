@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ cycle.name }}{% endblock %}
+{% block page_title %}<i class="fa-solid fa-star text-primary"></i> {{ cycle.name }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('evaluations_list') }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+{% endblock %}
+{% block content %}
+<div class="card p-3">
+  <h6 class="mb-3"><i class="fa-solid fa-users text-success"></i> Miembros del Equipo</h6>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Usuario</th><th>Auto-evaluación</th><th>Evaluación Admin</th><th>Diferencia</th><th></th></tr></thead>
+      <tbody>
+      {% for m in members %}
+      {% set se = self_evals.get(m.id) %}
+      {% set ae = admin_evals.get(m.id) %}
+      <tr>
+        <td class="fw-semibold">{{ m.username }}</td>
+        <td>
+          {% if se %}<span class="badge bg-info">{{ se.final_score }} / 5.0</span>
+          {% else %}<span class="text-secondary small">Pendiente</span>{% endif %}
+        </td>
+        <td>
+          {% if ae %}<span class="badge bg-success">{{ ae.final_score }} / 5.0</span>
+          {% else %}<span class="text-secondary small">Pendiente</span>{% endif %}
+        </td>
+        <td>
+          {% if se and ae %}
+            {% set diff = (ae.final_score - se.final_score) | round(2) %}
+            <span class="badge {{ 'bg-warning text-dark' if diff < 0 else 'bg-secondary' }}">{{ diff }}</span>
+          {% else %}<span class="text-secondary small">—</span>{% endif %}
+        </td>
+        <td><a href="{{ url_for('evaluate_user', cid=cycle.id, uid=m.id) }}" class="btn btn-outline-primary btn-sm">
+          <i class="fa-solid fa-pen"></i> {{ 'Editar' if ae else 'Evaluar' }}
+        </a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5"><div class="empty"><i class="fa-solid fa-users"></i><div>Sin miembros en este equipo</div></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Cursos{% endblock %}
+{% block page_title %}<i class="fa-solid fa-graduation-cap text-primary"></i> Cursos (LMS){% endblock %}
+{% block topbar_actions %}
+{% if current_user.is_admin() %}<a href="{{ url_for('create_course') }}" class="btn btn-ws btn-sm"><i class="fa-solid fa-plus"></i> Nuevo Curso</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% for c in courses %}
+  {% set enr = my_enrollments.get(c.id) %}
+  <div class="col-md-4">
+    <div class="card p-3 h-100 d-flex flex-column">
+      <h6 class="mb-1"><i class="fa-solid fa-book text-primary"></i> {{ c.title }}</h6>
+      <p class="small text-secondary mb-2">{{ c.description or 'Sin descripción' }}</p>
+      <p class="small mb-2"><span class="badge bg-secondary">{{ c.total_lessons() }} lección(es)</span></p>
+      {% if enr %}
+        <div class="progress mb-2" style="height:6px;background:#334155">
+          <div class="progress-bar bg-success" style="width:{{ enr.progress_percent() }}%"></div>
+        </div>
+        <p class="small text-secondary mb-2">Progreso: {{ enr.progress_percent() }}%{% if enr.completed_at %} · <span class="text-success">Completado ✓</span>{% endif %}</p>
+      {% endif %}
+      <a href="{{ url_for('course_detail', cid=c.id) }}" class="btn btn-outline-primary btn-sm mt-auto"><i class="fa-solid fa-arrow-right"></i> Ver curso</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="card p-3"><div class="empty"><i class="fa-solid fa-graduation-cap"></i><div>Sin cursos disponibles</div></div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

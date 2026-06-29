@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}<i class="fa-solid fa-gauge-high text-primary"></i> Dashboard{% endblock %}
+{% block topbar_actions %}
+{% if current_user.is_admin() %}<a href="{{ url_for('create_task') }}" class="btn btn-ws btn-sm"><i class="fa-solid fa-plus"></i> Nueva Tarea</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(99,102,241,.15)"><i class="fa-solid fa-users text-primary"></i></div>
+      <div><div class="stat-val">{{ total_users }}</div><div class="stat-lbl">Usuarios</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(16,185,129,.15)"><i class="fa-solid fa-people-group text-success"></i></div>
+      <div><div class="stat-val">{{ total_teams }}</div><div class="stat-lbl">Equipos</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(139,92,246,.15)" ><i class="fa-solid fa-diagram-project" style="color:#8b5cf6"></i></div>
+      <div><div class="stat-val">{{ total_projects }}</div><div class="stat-lbl">Proyectos</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(245,158,11,.15)"><i class="fa-solid fa-list-check" style="color:#f59e0b"></i></div>
+      <div><div class="stat-val">{{ total_tasks }}</div><div class="stat-lbl">Tareas</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-5">
+    <div class="card p-3 h-100">
+      <h6 class="mb-3"><i class="fa-solid fa-chart-pie text-primary"></i> Estado de Tareas</h6>
+      <div style="position:relative;height:200px"><canvas id="chart"></canvas></div>
+      <div class="d-flex justify-content-center gap-3 mt-3 small flex-wrap">
+        <span><span style="color:#f59e0b">●</span> Pendientes: <strong>{{ pending }}</strong></span>
+        <span><span style="color:#6366f1">●</span> En progreso: <strong>{{ in_progress }}</strong></span>
+        <span><span style="color:#10b981">●</span> Completadas: <strong>{{ completed }}</strong></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0"><i class="fa-solid fa-clock-rotate-left text-warning"></i> Tareas Recientes</h6>
+        <a href="{{ url_for('tasks_list') }}" class="btn btn-outline-secondary btn-sm">Ver todas</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Tarea</th><th>Asignado</th><th>Estado</th><th>Prioridad</th></tr></thead>
+          <tbody>
+          {% for t in recent_tasks %}
+          <tr>
+            <td class="fw-semibold">{{ t.title }}</td>
+            <td>{{ t.assignee.username if t.assignee else '—' }}</td>
+            <td><span class="badge badge-{{ t.status }}">{{ {'pending':'Pendiente','in_progress':'En progreso','completed':'Completada'}[t.status] }}</span></td>
+            <td><span class="badge badge-{{ t.priority }}">{{ t.priority.title() }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4"><div class="empty"><i class="fa-solid fa-inbox"></i><div>Sin tareas aún</div></div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const c=document.getElementById('chart');
+new Chart(c,{type:'doughnut',data:{
+  labels:['Pendientes','En progreso','Completadas'],
+  datasets:[{data:[{{ pending }},{{ in_progress }},{{ completed }}],backgroundColor:['#f59e0b','#6366f1','#10b981'],borderWidth:0}]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+</script>
+{% endblock %}

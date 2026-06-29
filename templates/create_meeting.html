@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Nueva Reunión{% endblock %}
+{% block page_title %}<i class="fa-solid fa-plus-circle text-primary"></i> Nueva Reunión{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:650px">
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Título *</label>
+      <input type="text" name="title" class="form-control" required autofocus placeholder="Ej. Planificación semanal">
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Proyecto relacionado</label>
+        <select name="project_id" class="form-select">
+          <option value="">Sin proyecto</option>
+          {% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Fecha y hora *</label>
+        <input type="datetime-local" name="meeting_date" class="form-control" required>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Participantes</label>
+      <div class="border rounded p-2" style="max-height:180px;overflow-y:auto;border-color:#334155!important">
+        {% for u in users %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="participants" value="{{ u.id }}" id="part{{ u.id }}">
+          <label class="form-check-label small" for="part{{ u.id }}">{{ u.username }} <span class="text-secondary">({{ u.email }})</span></label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-ws"><i class="fa-solid fa-save"></i> Crear Reunión</button>
+      <a href="{{ url_for('meetings_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

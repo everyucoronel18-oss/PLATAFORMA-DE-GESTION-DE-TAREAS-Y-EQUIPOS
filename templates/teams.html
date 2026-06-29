@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Equipos{% endblock %}
+{% block page_title %}<i class="fa-solid fa-people-group text-success"></i> Equipos{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% if current_user.is_admin() %}
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="mb-3"><i class="fa-solid fa-plus-circle text-primary"></i> Crear Equipo</h6>
+      <form method="POST" action="{{ url_for('create_team') }}">
+        <div class="mb-2">
+          <label class="form-label">Nombre</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Descripción</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-ws w-100">Crear</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  <div class="{{ 'col-md-8' if current_user.is_admin() else 'col-12' }}">
+    {% for team in teams %}
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="mb-1">{{ team.name }}</h6>
+          <p class="text-secondary small mb-2">{{ team.description or 'Sin descripción' }}</p>
+        </div>
+        <span class="badge bg-success">{{ team.id|string }}</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        {% for tm in all_users %}
+          {% set is_member = team.id in (tm.id and []) %}
+        {% endfor %}
+      </div>
+      {% if current_user.is_admin() %}
+      <form method="POST" action="{{ url_for('add_member', tid=team.id) }}" class="d-flex gap-2 mt-2">
+        <input type="email" name="email" class="form-control form-control-sm" placeholder="email@usuario.com" required style="max-width:260px">
+        <button type="submit" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Agregar miembro</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="card p-3"><div class="empty"><i class="fa-solid fa-people-group"></i><div>Sin equipos creados</div></div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

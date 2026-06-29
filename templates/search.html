@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Búsqueda Global — WorkSphere{% endblock %}
+{% block page_title %}<i class="fa-solid fa-magnifying-glass me-2" style="color:var(--primary)"></i>Búsqueda Global{% endblock %}
+{% block content %}
+<div class="card mb-4">
+<div class="card-body">
+<form method="get" class="d-flex gap-2">
+  <input type="text" name="q" class="form-control" placeholder="Buscar en usuarios, tareas, proyectos, equipos, cursos, encuestas, documentos..." value="{{ q }}" autofocus>
+  <button class="btn btn-ws px-4"><i class="fa-solid fa-search me-1"></i>Buscar</button>
+</form>
+</div>
+</div>
+
+{% if q %}
+  {% set total = results.users|length + results.tasks|length + results.projects|length + results.teams|length + results.courses|length + results.surveys|length + results.documents|length %}
+  <p class="text-muted mb-3" style="font-size:.8rem">{{ total }} resultado(s) para "<strong>{{ q }}</strong>"</p>
+
+  {% if total == 0 %}
+  <div class="empty"><i class="fa-solid fa-circle-question d-block"></i>No se encontraron resultados.</div>
+  {% endif %}
+
+  {% if results.users %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-users me-1"></i>Usuarios ({{ results.users|length }})</div>
+    {% for u in results.users %}
+    <div class="d-flex align-items-center gap-2 py-1" style="font-size:.85rem">
+      <span class="badge-role badge-{{ u.role }}">{{ u.role }}</span>
+      <span class="fw-600">{{ u.username }}</span>
+      <span class="text-muted">{{ u.email }}</span>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+  {% if results.tasks %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-list-check me-1"></i>Tareas ({{ results.tasks|length }})</div>
+    {% for t in results.tasks %}
+    <div class="d-flex align-items-center gap-2 py-1" style="font-size:.85rem">
+      <span class="badge badge-{{ t.status }}">{{ t.status }}</span>
+      <span class="fw-600">{{ t.title }}</span>
+      <span class="text-muted">{{ t.project.name if t.project else '—' }}</span>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+  {% if results.projects %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-diagram-project me-1"></i>Proyectos ({{ results.projects|length }})</div>
+    {% for p in results.projects %}
+    <div class="py-1" style="font-size:.85rem">
+      <a href="{{ url_for('project_gantt', pid=p.id) }}" class="fw-600 text-decoration-none" style="color:var(--primary)">{{ p.name }}</a>
+      <span class="text-muted ms-2">{{ p.team.name if p.team else '—' }}</span>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+  {% if results.teams %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-people-group me-1"></i>Equipos ({{ results.teams|length }})</div>
+    {% for tm in results.teams %}
+    <div class="py-1" style="font-size:.85rem"><span class="fw-600">{{ tm.name }}</span> <span class="text-muted">{{ tm.description }}</span></div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+  {% if results.courses %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-graduation-cap me-1"></i>Cursos ({{ results.courses|length }})</div>
+    {% for c in results.courses %}
+    <div class="py-1" style="font-size:.85rem">
+      <a href="{{ url_for('course_detail', cid=c.id) }}" class="fw-600 text-decoration-none" style="color:var(--primary)">{{ c.title }}</a>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+  {% if results.surveys %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-poll me-1"></i>Encuestas ({{ results.surveys|length }})</div>
+    {% for s in results.surveys %}
+    <div class="py-1" style="font-size:.85rem">
+      <a href="{{ url_for('survey_detail', sid=s.id) }}" class="fw-600 text-decoration-none" style="color:var(--primary)">{{ s.title }}</a>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+  {% if results.documents %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="fw-700 mb-2" style="font-size:.8rem"><i class="fa-solid fa-file-alt me-1"></i>Documentos ({{ results.documents|length }})</div>
+    {% for d in results.documents %}
+    <div class="py-1" style="font-size:.85rem">
+      <a href="{{ url_for('document_detail', did=d.id) }}" class="fw-600 text-decoration-none" style="color:var(--primary)">{{ d.name }}</a>
+    </div>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+
+{% else %}
+<div class="empty"><i class="fa-solid fa-magnifying-glass d-block"></i>Escribe un término para buscar en todo el sistema.</div>
+{% endif %}
+{% endblock %}

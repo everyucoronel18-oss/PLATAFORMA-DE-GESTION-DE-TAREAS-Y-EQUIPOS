@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block page_title %}<i class="fa-solid fa-book-open text-primary"></i> {{ lesson.title }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('course_detail', cid=course.id) }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Volver al curso</a>
+{% endblock %}
+{% block content %}
+{% set done = enrollment.is_completed(lesson.id) %}
+<div class="card p-4 mx-auto" style="max-width:700px">
+  <p class="mb-4">{{ lesson.content or 'Sin contenido.' }}</p>
+
+  {% if done %}
+    <div class="alert alert-success small mb-0"><i class="fa-solid fa-circle-check"></i> Ya completaste esta lección.</div>
+  {% elif lesson.quiz_question %}
+    <hr class="border-secondary">
+    <h6 class="mb-3"><i class="fa-solid fa-circle-question text-warning"></i> Quiz</h6>
+    <form method="POST" action="{{ url_for('complete_lesson', lid=lesson.id) }}">
+      <p class="small fw-semibold mb-2">{{ lesson.quiz_question }}</p>
+      <div class="mb-2">
+        {% if lesson.quiz_option_a %}<div class="form-check"><input class="form-check-input" type="radio" name="quiz_answer" value="a" required><label class="form-check-label small">{{ lesson.quiz_option_a }}</label></div>{% endif %}
+        {% if lesson.quiz_option_b %}<div class="form-check"><input class="form-check-input" type="radio" name="quiz_answer" value="b"><label class="form-check-label small">{{ lesson.quiz_option_b }}</label></div>{% endif %}
+        {% if lesson.quiz_option_c %}<div class="form-check"><input class="form-check-input" type="radio" name="quiz_answer" value="c"><label class="form-check-label small">{{ lesson.quiz_option_c }}</label></div>{% endif %}
+      </div>
+      <button type="submit" class="btn btn-ws"><i class="fa-solid fa-check"></i> Enviar Respuesta</button>
+    </form>
+  {% else %}
+    <form method="POST" action="{{ url_for('complete_lesson', lid=lesson.id) }}">
+      <button type="submit" class="btn btn-ws"><i class="fa-solid fa-check"></i> Marcar como Completada</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

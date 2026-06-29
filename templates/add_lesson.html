@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Agregar Lección{% endblock %}
+{% block page_title %}<i class="fa-solid fa-plus-circle text-primary"></i> Agregar Lección a {{ course.title }}{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:650px">
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Título de la lección *</label>
+      <input type="text" name="title" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Contenido</label>
+      <textarea name="content" class="form-control" rows="4" placeholder="Texto educativo de la lección..."></textarea>
+    </div>
+    <hr class="border-secondary">
+    <h6 class="small text-uppercase text-secondary mb-2">Quiz (opcional)</h6>
+    <div class="mb-2">
+      <label class="form-label">Pregunta</label>
+      <input type="text" name="quiz_question" class="form-control" placeholder="Deja vacío si no quieres quiz">
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-4">
+        <label class="form-label">Opción A</label>
+        <input type="text" name="quiz_option_a" class="form-control">
+      </div>
+      <div class="col-4">
+        <label class="form-label">Opción B</label>
+        <input type="text" name="quiz_option_b" class="form-control">
+      </div>
+      <div class="col-4">
+        <label class="form-label">Opción C</label>
+        <input type="text" name="quiz_option_c" class="form-control">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Respuesta correcta</label>
+      <select name="quiz_correct" class="form-select">
+        <option value="a">Opción A</option>
+        <option value="b">Opción B</option>
+        <option value="c">Opción C</option>
+      </select>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-ws"><i class="fa-solid fa-save"></i> Agregar Lección</button>
+      <a href="{{ url_for('course_detail', cid=course.id) }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

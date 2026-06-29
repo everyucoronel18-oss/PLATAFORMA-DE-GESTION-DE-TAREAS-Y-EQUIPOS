@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Evaluar a {{ evaluated.username }}{% endblock %}
+{% block page_title %}<i class="fa-solid fa-star text-primary"></i> Evaluar a {{ evaluated.username }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('cycle_detail', cid=cycle.id) }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h6 class="mb-3">Ciclo: {{ cycle.name }}</h6>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Cumplimiento de plazos (0-5) — peso 40%</label>
+          <input type="number" name="score_deadlines" class="form-control" min="0" max="5" step="0.1" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Calidad de trabajo (0-5) — peso 30%</label>
+          <input type="number" name="score_quality" class="form-control" min="0" max="5" step="0.1" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Participación (0-5) — peso 20%</label>
+          <input type="number" name="score_participation" class="form-control" min="0" max="5" step="0.1" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Colaboración (0-5) — peso 10%</label>
+          <input type="number" name="score_collaboration" class="form-control" min="0" max="5" step="0.1" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Comentarios</label>
+          <textarea name="comments" class="form-control" rows="3" placeholder="Comentarios cualitativos..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-ws"><i class="fa-solid fa-save"></i> Guardar y Notificar por Email</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-5">
+    {% if self_eval %}
+    <div class="card p-3">
+      <h6 class="mb-2"><i class="fa-solid fa-user-pen text-info"></i> Auto-evaluación de {{ evaluated.username }}</h6>
+      <p class="small mb-1">Plazos: <strong>{{ self_eval.score_deadlines }}</strong></p>
+      <p class="small mb-1">Calidad: <strong>{{ self_eval.score_quality }}</strong></p>
+      <p class="small mb-1">Participación: <strong>{{ self_eval.score_participation }}</strong></p>
+      <p class="small mb-1">Colaboración: <strong>{{ self_eval.score_collaboration }}</strong></p>
+      <p class="small mb-2">Comentarios: {{ self_eval.comments or '—' }}</p>
+      <span class="badge bg-info">Total auto-eval: {{ self_eval.final_score }} / 5.0</span>
+    </div>
+    {% else %}
+    <div class="card p-3"><div class="empty"><i class="fa-solid fa-user-pen"></i><div>Este usuario no ha hecho su auto-evaluación aún</div></div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

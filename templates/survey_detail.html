@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ survey.title }} — WorkSphere{% endblock %}
+{% block page_title %}<i class="fa-solid fa-poll me-2" style="color:var(--primary)"></i>{{ survey.title }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('surveys_list') }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i>Volver</a>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+<div class="col-lg-8">
+
+{% if survey.description %}
+<div class="card mb-3"><div class="card-body" style="font-size:.85rem;color:#94a3b8">{{ survey.description }}</div></div>
+{% endif %}
+
+{% if already_answered %}
+<div class="alert alert-success" style="font-size:.85rem">
+  <i class="fa-solid fa-check-circle me-1"></i>Ya respondiste esta encuesta. ¡Gracias por tu participación!
+</div>
+{% if not current_user.is_admin() %}
+<div class="card">
+  <div class="card-body">
+    {% for q in survey.questions %}
+    <div class="mb-3">
+      <div class="fw-600 mb-1" style="font-size:.85rem">{{ q.order_num }}. {{ q.text }}</div>
+      {% if q.question_type == 'scale' and q.id in my_answers %}
+        <span class="badge" style="background:rgba(99,102,241,.15);color:#6366f1">Tu respuesta: {{ my_answers[q.id].scale_value }} / 5</span>
+      {% elif q.id in my_answers %}
+        <p class="text-muted" style="font-size:.8rem;margin:0">{{ my_answers[q.id].text_value }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% elif survey.is_active %}
+<div class="card">
+<div class="card-body p-4">
+<form method="post" action="{{ url_for('respond_survey', sid=survey.id) }}">
+  {% for q in survey.questions %}
+  <div class="mb-4">
+    <label class="form-label" style="font-size:.85rem;color:#e2e8f0;text-transform:none">{{ q.order_num }}. {{ q.text }}</label>
+    {% if q.question_type == 'scale' %}
+    <div class="d-flex gap-2">
+      {% for i in range(1,6) %}
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="q_{{ q.id }}" value="{{ i }}" id="q{{ q.id }}_{{ i }}" required>
+        <label class="form-check-label" for="q{{ q.id }}_{{ i }}" style="font-size:.8rem">{{ i }}</label>
+      </div>
+      {% endfor %}
+      <span class="text-muted ms-2" style="font-size:.7rem">(1=Muy malo · 5=Excelente)</span>
+    </div>
+    {% else %}
+    <textarea name="q_{{ q.id }}" class="form-control" rows="2" required></textarea>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-ws"><i class="fa-solid fa-paper-plane me-1"></i>Enviar respuestas</button>
+</form>
+</div></div>
+{% else %}
+<div class="empty"><i class="fa-solid fa-lock d-block"></i>Esta encuesta no está activa.</div>
+{% endif %}
+
+</div>
+
+<div class="col-lg-4">
+{% if current_user.is_admin() %}
+<div class="card">
+  <div class="card-body">
+    <div class="fw-700 mb-3" style="font-size:.85rem"><i class="fa-solid fa-chart-simple me-1"></i>Resultados</div>
+    <div class="mb-3 text-center">
+      <div class="stat-val">{{ survey.total_respondents() }}</div>
+      <div class="stat-lbl">Respondieron</div>
+    </div>
+    {% for q in survey.questions %}
+    <div class="mb-3 pb-3" style="border-bottom:1px solid #334155">
+      <div style="font-size:.75rem;color:#94a3b8;margin-bottom:.4rem">{{ q.text }}</div>
+      {% if q.question_type == 'scale' and stats[q.id].count > 0 %}
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="fw-700" style="color:var(--primary);font-size:1.1rem">{{ stats[q.id].avg }}</span>
+          <span style="font-size:.7rem;color:#94a3b8">/ 5.0 promedio ({{ stats[q.id].count }} resp.)</span>
+        </div>
+        {% for i in range(5,0,-1) %}
+        <div class="d-flex align-items-center gap-2" style="font-size:.65rem">
+          <span style="width:12px">{{ i }}</span>
+          <div style="flex:1;background:#334155;border-radius:3px;height:6px;overflow:hidden">
+            <div style="background:var(--primary);height:100%;width:{{ (stats[q.id].dist[i-1] / stats[q.id].count * 100) if stats[q.id].count else 0 }}%"></div>
+          </div>
+          <span style="width:20px;text-align:right">{{ stats[q.id].dist[i-1] }}</span>
+        </div>
+        {% endfor %}
+      {% elif q.question_type == 'text' %}
+        <span style="font-size:.7rem;color:#94a3b8">{{ stats[q.id].count }} respuestas de texto</span>
+        {% for t in stats[q.id].texts[:3] %}
+        <div style="font-size:.72rem;background:#0f172a;padding:.4rem .6rem;border-radius:.4rem;margin-top:.3rem">"{{ t }}"</div>
+        {% endfor %}
+      {% else %}
+        <span style="font-size:.7rem;color:#94a3b8">Sin respuestas aún.</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Auditoría — WorkSphere{% endblock %}
+{% block page_title %}<i class="fa-solid fa-shield-halved me-2" style="color:var(--primary)"></i>Log de Auditoría{% endblock %}
+{% block content %}
+<div class="card mb-3">
+<div class="card-body">
+<form method="get" class="row g-2 align-items-end">
+  <div class="col-md-4">
+    <label class="form-label">Módulo</label>
+    <select name="module" class="form-select">
+      <option value="">Todos los módulos</option>
+      {% for m in modules %}
+      <option value="{{ m }}" {% if module_f==m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Usuario</label>
+    <select name="user_id" class="form-select">
+      <option value="">Todos los usuarios</option>
+      {% for u in users %}
+      <option value="{{ u.id }}" {% if user_f==u.id|string %}selected{% endif %}>{{ u.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-ws w-100"><i class="fa-solid fa-filter me-1"></i>Filtrar</button>
+  </div>
+  <div class="col-md-2">
+    <a href="{{ url_for('audit_log') }}" class="btn btn-outline-secondary w-100">Limpiar</a>
+  </div>
+</form>
+</div>
+</div>
+
+<div class="card">
+<div class="card-body p-0">
+<table class="table table-hover mb-0">
+<thead><tr>
+  <th>Fecha</th><th>Usuario</th><th>Acción</th><th>Módulo</th><th>Descripción</th><th>IP</th>
+</tr></thead>
+<tbody>
+{% for log in logs %}
+<tr>
+  <td style="font-size:.75rem;white-space:nowrap">{{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+  <td>{% if log.user %}<span class="fw-600">{{ log.user.username }}</span>{% else %}<span class="text-muted">Sistema</span>{% endif %}</td>
+  <td><span class="badge" style="background:rgba(99,102,241,.15);color:#6366f1;font-size:.68rem">{{ log.action }}</span></td>
+  <td><span class="text-muted" style="font-size:.78rem">{{ log.module }}</span></td>
+  <td style="font-size:.8rem">{{ log.description }}</td>
+  <td style="font-size:.72rem;color:#94a3b8">{{ log.ip_address or '—' }}</td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty"><i class="fa-solid fa-shield-halved d-block"></i>No hay registros de auditoría.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+<p class="text-muted mt-2" style="font-size:.72rem">Mostrando los últimos {{ logs|length }} registros (máx. 200).</p>
+{% endblock %}

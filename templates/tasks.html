@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Tareas{% endblock %}
+{% block page_title %}<i class="fa-solid fa-list-check text-primary"></i> Gestión de Tareas{% endblock %}
+{% block topbar_actions %}
+{% if current_user.is_admin() %}<a href="{{ url_for('create_task') }}" class="btn btn-ws btn-sm"><i class="fa-solid fa-plus"></i> Nueva Tarea</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="card p-3 mb-3">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-auto">
+      <label class="form-label d-block">Estado</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        <option value="pending" {% if status_filter=='pending' %}selected{% endif %}>Pendiente</option>
+        <option value="in_progress" {% if status_filter=='in_progress' %}selected{% endif %}>En progreso</option>
+        <option value="completed" {% if status_filter=='completed' %}selected{% endif %}>Completada</option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <label class="form-label d-block">Prioridad</label>
+      <select name="priority" class="form-select form-select-sm">
+        <option value="">Todas</option>
+        <option value="high" {% if priority_filter=='high' %}selected{% endif %}>Alta</option>
+        <option value="medium" {% if priority_filter=='medium' %}selected{% endif %}>Media</option>
+        <option value="low" {% if priority_filter=='low' %}selected{% endif %}>Baja</option>
+      </select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-ws btn-sm">Filtrar</button></div>
+    <div class="col-auto"><a href="{{ url_for('tasks_list') }}" class="btn btn-outline-secondary btn-sm">Limpiar</a></div>
+  </form>
+</div>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Tarea</th><th>Proyecto</th><th>Asignado</th><th>Estado</th><th>Prioridad</th><th>Vence</th><th>Acciones</th></tr></thead>
+      <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>
+          <div class="fw-semibold">{{ t.title }}</div>
+          {% if t.description %}<div class="text-secondary small">{{ t.description[:60] }}{% if t.description|length>60 %}…{% endif %}</div>{% endif %}
+        </td>
+        <td class="small text-secondary">{{ t.project.name if t.project else '—' }}</td>
+        <td>{{ t.assignee.username if t.assignee else 'Sin asignar' }}</td>
+        <td><span class="badge badge-{{ t.status }}">{{ {'pending':'Pendiente','in_progress':'En progreso','completed':'Completada'}[t.status] }}</span></td>
+        <td><span class="badge badge-{{ t.priority }}">{{ t.priority.title() }}</span></td>
+        <td class="small text-secondary">{{ t.due_date.strftime('%d/%m/%Y') if t.due_date else '—' }}</td>
+        <td>
+          <div class="d-flex gap-1">
+            <form method="POST" action="{{ url_for('update_status', tid=t.id) }}" class="d-inline">
+              <select name="status" class="form-select form-select-sm" style="font-size:.7rem" onchange="this.form.submit()">
+                <option value="pending" {% if t.status=='pending' %}selected{% endif %}>Pendiente</option>
+                <option value="in_progress" {% if t.status=='in_progress' %}selected{% endif %}>En progreso</option>
+                <option value="completed" {% if t.status=='completed' %}selected{% endif %}>Completada</option>
+              </select>
+            </form>
+            {% if current_user.is_admin() %}
+            <form method="POST" action="{{ url_for('delete_task', tid=t.id) }}" onsubmit="return confirm('¿Eliminar «{{ t.title }}»?')">
+              <button class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7"><div class="empty"><i class="fa-solid fa-inbox"></i><div>Sin tareas encontradas</div></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

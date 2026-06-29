@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Encuestas — WorkSphere{% endblock %}
+{% block page_title %}<i class="fa-solid fa-poll me-2" style="color:var(--primary)"></i>Encuestas{% endblock %}
+{% block topbar_actions %}
+  {% if current_user.is_admin() %}
+  <a href="{{ url_for('create_survey') }}" class="btn btn-ws btn-sm"><i class="fa-solid fa-plus me-1"></i>Nueva Encuesta</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+{% for s in surveys %}
+<div class="col-md-6 col-lg-4">
+  <div class="card h-100">
+    <div class="card-body d-flex flex-column gap-2">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="fw-700" style="font-size:.95rem">{{ s.title }}</div>
+          {% if s.team %}<span class="badge" style="background:rgba(99,102,241,.15);color:#6366f1;font-size:.65rem"><i class="fa-solid fa-people-group me-1"></i>{{ s.team.name }}</span>{% endif %}
+        </div>
+        {% if s.is_active %}
+          <span class="badge" style="background:rgba(16,185,129,.15);color:#10b981;font-size:.65rem">Activa</span>
+        {% else %}
+          <span class="badge" style="background:rgba(148,163,184,.15);color:#94a3b8;font-size:.65rem">Inactiva</span>
+        {% endif %}
+      </div>
+      {% if s.description %}<p class="text-muted" style="font-size:.8rem;margin:0">{{ s.description }}</p>{% endif %}
+      <div class="d-flex gap-3 mt-1" style="font-size:.75rem;color:#94a3b8">
+        <span><i class="fa-solid fa-question-circle me-1"></i>{{ s.questions|length }} preguntas</span>
+        <span><i class="fa-solid fa-users me-1"></i>{{ s.total_respondents() }} resp.</span>
+      </div>
+      <div class="mt-auto pt-2 d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('survey_detail', sid=s.id) }}" class="btn btn-outline-secondary btn-sm">
+          <i class="fa-solid fa-eye me-1"></i>Ver
+        </a>
+        {% if s.id in answered %}
+          <span class="btn btn-sm" style="background:rgba(16,185,129,.1);color:#10b981;border:1px solid rgba(16,185,129,.3)"><i class="fa-solid fa-check me-1"></i>Respondida</span>
+        {% elif s.is_active %}
+          <a href="{{ url_for('survey_detail', sid=s.id) }}" class="btn btn-ws btn-sm">Responder</a>
+        {% endif %}
+        {% if current_user.is_admin() %}
+        <form method="post" action="{{ url_for('toggle_survey', sid=s.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-warning">
+            <i class="fa-solid fa-{{ 'pause' if s.is_active else 'play' }}"></i>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="col-12"><div class="empty"><i class="fa-solid fa-poll d-block"></i>No hay encuestas disponibles.</div></div>
+{% endfor %}
+</div>
+{% endblock %}

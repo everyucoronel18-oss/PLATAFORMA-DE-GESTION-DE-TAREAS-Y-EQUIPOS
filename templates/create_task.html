@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Nueva Tarea{% endblock %}
+{% block page_title %}<i class="fa-solid fa-plus-circle text-primary"></i> Nueva Tarea{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:650px">
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Título *</label>
+      <input type="text" name="title" class="form-control" required autofocus placeholder="Título de la tarea">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Descripción</label>
+      <textarea name="description" class="form-control" rows="3" placeholder="Describe la tarea..."></textarea>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Proyecto</label>
+        <select name="project_id" class="form-select">
+          <option value="">Sin proyecto</option>
+          {% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Asignar a</label>
+        <select name="assigned_to" class="form-select">
+          <option value="">Sin asignar</option>
+          {% for u in users %}<option value="{{ u.id }}">{{ u.username }} ({{ u.role }})</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <label class="form-label">Prioridad</label>
+        <select name="priority" class="form-select">
+          <option value="low">Baja</option>
+          <option value="medium" selected>Media</option>
+          <option value="high">Alta</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Estado</label>
+        <select name="status" class="form-select">
+          <option value="pending" selected>Pendiente</option>
+          <option value="in_progress">En progreso</option>
+          <option value="completed">Completada</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Fecha límite</label>
+        <input type="date" name="due_date" class="form-control">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Fecha de inicio (para Gantt)</label>
+      <input type="date" name="start_date" class="form-control" style="max-width:250px">
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-ws"><i class="fa-solid fa-save"></i> Crear Tarea</button>
+      <a href="{{ url_for('tasks_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

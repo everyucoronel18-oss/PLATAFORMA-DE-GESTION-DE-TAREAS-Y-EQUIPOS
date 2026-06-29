@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Subir Documento{% endblock %}
+{% block page_title %}<i class="fa-solid fa-upload text-primary"></i> Subir Documento{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:600px">
+  <form method="POST" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label class="form-label">Nombre del documento</label>
+      <input type="text" name="name" class="form-control" placeholder="Ej. Manual de usuario v1">
+      <div class="form-text text-secondary small">Si lo dejas vacío, se usará el nombre del archivo.</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Tarea relacionada</label>
+      <select name="task_id" class="form-select">
+        <option value="">Sin tarea</option>
+        {% for t in tasks %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Archivo *</label>
+      <input type="file" name="file" class="form-control" required>
+      <div class="form-text text-secondary small">Formatos permitidos: PDF, DOCX, XLSX, TXT, JPG, PNG (máx. 16MB)</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Comentario</label>
+      <input type="text" name="comment" class="form-control" placeholder="Ej. Versión inicial">
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-ws"><i class="fa-solid fa-upload"></i> Subir</button>
+      <a href="{{ url_for('documents_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

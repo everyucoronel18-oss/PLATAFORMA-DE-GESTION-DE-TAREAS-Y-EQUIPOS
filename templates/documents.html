@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Documentos{% endblock %}
+{% block page_title %}<i class="fa-solid fa-file-alt text-primary"></i> Documentos{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('upload_document') }}" class="btn btn-ws btn-sm"><i class="fa-solid fa-upload"></i> Subir Documento</a>
+{% endblock %}
+{% block content %}
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Nombre</th><th>Tarea</th><th>Subido por</th><th>Versión actual</th><th>Fecha</th><th>Acción</th></tr></thead>
+      <tbody>
+      {% for d in docs %}
+      <tr>
+        <td class="fw-semibold"><i class="fa-solid fa-file"></i> {{ d.name }}</td>
+        <td class="small text-secondary">{{ d.task.title if d.task else '—' }}</td>
+        <td class="small">{{ d.uploader.username if d.uploader else '—' }}</td>
+        <td><span class="badge bg-secondary">v{{ d.current_version }}</span></td>
+        <td class="small text-secondary">{{ d.created_at.strftime('%d/%m/%Y') }}</td>
+        <td><a href="{{ url_for('document_detail', did=d.id) }}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-eye"></i> Ver</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6"><div class="empty"><i class="fa-solid fa-file-alt"></i><div>Sin documentos subidos</div></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

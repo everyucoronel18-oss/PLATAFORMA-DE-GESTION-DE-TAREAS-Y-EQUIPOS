@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Evaluaciones{% endblock %}
+{% block page_title %}<i class="fa-solid fa-star text-primary"></i> Evaluaciones de Desempeño{% endblock %}
+{% block topbar_actions %}
+{% if current_user.is_admin() %}<a href="{{ url_for('create_cycle') }}" class="btn btn-ws btn-sm"><i class="fa-solid fa-plus"></i> Nuevo Ciclo</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="{{ 'col-md-7' if current_user.is_admin() else 'col-12' }}">
+    {% if current_user.is_admin() %}
+    <div class="card p-3 mb-3">
+      <h6 class="mb-3"><i class="fa-solid fa-calendar text-primary"></i> Ciclos de Evaluación</h6>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Nombre</th><th>Equipo</th><th>Periodo</th><th></th></tr></thead>
+          <tbody>
+          {% for c in cycles %}
+          <tr>
+            <td class="fw-semibold">{{ c.name }}</td>
+            <td class="small text-secondary">{{ c.team.name if c.team else '—' }}</td>
+            <td><span class="badge bg-secondary">{{ 'Trimestral' if c.period=='quarterly' else 'Mensual' }}</span></td>
+            <td><a href="{{ url_for('cycle_detail', cid=c.id) }}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-eye"></i> Ver</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4"><div class="empty"><i class="fa-solid fa-calendar"></i><div>Sin ciclos creados</div></div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if not current_user.is_admin() %}
+    <div class="card p-3 mb-3">
+      <h6 class="mb-3"><i class="fa-solid fa-pen text-warning"></i> Auto-evaluación</h6>
+      <p class="small text-secondary">Selecciona un ciclo para completar tu auto-evaluación:</p>
+      {% for c in cycles %}
+      <a href="{{ url_for('self_evaluate', cid=c.id) }}" class="btn btn-outline-primary btn-sm me-1 mb-1">{{ c.name }}</a>
+      {% else %}
+      <div class="empty"><i class="fa-solid fa-calendar"></i><div>Sin ciclos activos</div></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="{{ 'col-md-5' if current_user.is_admin() else 'col-12' }}">
+    <div class="card p-3">
+      <h6 class="mb-3"><i class="fa-solid fa-chart-line text-success"></i> Mis Evaluaciones Recibidas</h6>
+      {% for e in my_evals %}
+      <div class="border rounded p-2 mb-2" style="border-color:#334155!important">
+        <div class="d-flex justify-content-between">
+          <span class="small fw-semibold">{{ e.cycle.name if e.cycle else '—' }}</span>
+          <span class="badge bg-success">{{ e.final_score }} / 5.0</span>
+        </div>
+        <p class="small text-secondary mb-1">{{ e.comments or 'Sin comentarios' }}</p>
+        <div class="small text-secondary">
+          Plazos: {{ e.score_deadlines }} · Calidad: {{ e.score_quality }} ·
+          Participación: {{ e.score_participation }} · Colaboración: {{ e.score_collaboration }}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty"><i class="fa-solid fa-star"></i><div>Aún no tienes evaluaciones</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

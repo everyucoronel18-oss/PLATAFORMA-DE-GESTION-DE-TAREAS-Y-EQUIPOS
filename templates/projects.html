@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Proyectos{% endblock %}
+{% block page_title %}<i class="fa-solid fa-diagram-project" style="color:#8b5cf6"></i> Proyectos{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% if current_user.is_admin() %}
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="mb-3"><i class="fa-solid fa-plus-circle text-primary"></i> Nuevo Proyecto</h6>
+      <form method="POST" action="{{ url_for('create_project') }}">
+        <div class="mb-2">
+          <label class="form-label">Nombre</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Equipo</label>
+          <select name="team_id" class="form-select" required>
+            <option value="">Seleccionar...</option>
+            {% for t in teams %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Descripción</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label">Inicio</label>
+            <input type="date" name="start_date" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Fin estimado</label>
+            <input type="date" name="end_date" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-ws w-100">Crear</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  <div class="{{ 'col-md-8' if current_user.is_admin() else 'col-12' }}">
+    <div class="row g-3">
+    {% for p in projects %}
+    <div class="col-md-6">
+      <div class="card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h6 class="mb-0">{{ p.name }}</h6>
+          {% if current_user.is_admin() %}
+          <form method="POST" action="{{ url_for('delete_project', pid=p.id) }}" onsubmit="return confirm('¿Eliminar proyecto «{{ p.name }}»?')">
+            <button class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+          </form>
+          {% endif %}
+        </div>
+        <p class="text-secondary small mb-2">{{ p.description or 'Sin descripción' }}</p>
+        <span class="badge bg-secondary mb-2">{{ p.team.name if p.team else 'Sin equipo' }}</span>
+        <a href="{{ url_for('project_gantt', pid=p.id) }}" class="btn btn-outline-secondary btn-sm mt-2">
+          <i class="fa-solid fa-chart-gantt me-1"></i>Ver Gantt
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="card p-3"><div class="empty"><i class="fa-solid fa-diagram-project"></i><div>Sin proyectos creados</div></div></div></div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
